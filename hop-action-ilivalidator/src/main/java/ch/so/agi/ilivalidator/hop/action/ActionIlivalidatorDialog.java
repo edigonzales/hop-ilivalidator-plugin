@@ -17,8 +17,11 @@ import org.eclipse.swt.custom.CTabItem;
 import org.eclipse.swt.layout.FormAttachment;
 import org.eclipse.swt.layout.FormData;
 import org.eclipse.swt.layout.FormLayout;
+import org.eclipse.swt.layout.GridData;
+import org.eclipse.swt.layout.GridLayout;
 import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Composite;
+import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.DirectoryDialog;
 import org.eclipse.swt.widgets.FileDialog;
 import org.eclipse.swt.widgets.Label;
@@ -185,70 +188,36 @@ public class ActionIlivalidatorDialog extends ActionDialog {
     wModeSingle.addListener(SWT.Selection, e -> enableInputModeControls());
     wModeFolder.addListener(SWT.Selection, e -> enableInputModeControls());
 
-    Label wlFilePath = new Label(inputComposite, SWT.RIGHT);
-    wlFilePath.setText(BaseMessages.getString(PKG, "ActionIlivalidatorDialog.Input.FilePath"));
-    wlFilePath.setToolTipText(
-        BaseMessages.getString(PKG, "ActionIlivalidatorDialog.Input.FilePath.Tooltip"));
-    PropsUi.setLook(wlFilePath);
-    FormData fdlFilePath = new FormData();
-    fdlFilePath.left = new FormAttachment(0, 0);
-    fdlFilePath.top = new FormAttachment(modeComposite, margin);
-    fdlFilePath.right = new FormAttachment(middle, -margin);
-    wlFilePath.setLayoutData(fdlFilePath);
-
-    wbFilePath = new Button(inputComposite, SWT.PUSH);
-    wbFilePath.setText("Browse...");
-    PropsUi.setLook(wbFilePath);
-    FormData fdbFilePath = new FormData();
-    fdbFilePath.right = new FormAttachment(100, 0);
-    fdbFilePath.top = new FormAttachment(modeComposite, 0);
-    wbFilePath.setLayoutData(fdbFilePath);
-    wbFilePath.addListener(SWT.Selection, e -> browseFile(wFilePath));
-
-    wFilePath = new TextVar(variables, inputComposite, SWT.SINGLE | SWT.BORDER | SWT.LEFT);
+    Composite filePathEditor =
+        createRowEditor(
+            inputComposite,
+            BaseMessages.getString(PKG, "ActionIlivalidatorDialog.Input.FilePath"),
+            BaseMessages.getString(PKG, "ActionIlivalidatorDialog.Input.FilePath.Tooltip"),
+            modeComposite);
+    wFilePath = new TextVar(variables, filePathEditor, SWT.SINGLE | SWT.BORDER | SWT.LEFT);
     PropsUi.setLook(wFilePath);
+    wFilePath.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, true));
     wFilePath.addModifyListener(e -> action.setChanged());
-    FormData fdFilePath = new FormData();
-    fdFilePath.left = new FormAttachment(middle, 0);
-    fdFilePath.top = new FormAttachment(modeComposite, margin);
-    fdFilePath.right = new FormAttachment(wbFilePath, -margin);
-    wFilePath.setLayoutData(fdFilePath);
+    wbFilePath = addBrowseButton(filePathEditor, e -> browseFile(wFilePath));
 
-    Label wlFolderPath = new Label(inputComposite, SWT.RIGHT);
-    wlFolderPath.setText(BaseMessages.getString(PKG, "ActionIlivalidatorDialog.Input.FolderPath"));
-    wlFolderPath.setToolTipText(
-        BaseMessages.getString(PKG, "ActionIlivalidatorDialog.Input.FolderPath.Tooltip"));
-    PropsUi.setLook(wlFolderPath);
-    FormData fdlFolderPath = new FormData();
-    fdlFolderPath.left = new FormAttachment(0, 0);
-    fdlFolderPath.top = new FormAttachment(wFilePath, margin);
-    fdlFolderPath.right = new FormAttachment(middle, -margin);
-    wlFolderPath.setLayoutData(fdlFolderPath);
-
-    wbFolderPath = new Button(inputComposite, SWT.PUSH);
-    wbFolderPath.setText("Browse...");
-    PropsUi.setLook(wbFolderPath);
-    FormData fdbFolderPath = new FormData();
-    fdbFolderPath.right = new FormAttachment(100, 0);
-    fdbFolderPath.top = new FormAttachment(wFilePath, 0);
-    wbFolderPath.setLayoutData(fdbFolderPath);
-    wbFolderPath.addListener(SWT.Selection, e -> browseDirectory(wFolderPath));
-
-    wFolderPath = new TextVar(variables, inputComposite, SWT.SINGLE | SWT.BORDER | SWT.LEFT);
+    Composite folderPathEditor =
+        createRowEditor(
+            inputComposite,
+            BaseMessages.getString(PKG, "ActionIlivalidatorDialog.Input.FolderPath"),
+            BaseMessages.getString(PKG, "ActionIlivalidatorDialog.Input.FolderPath.Tooltip"),
+            filePathEditor.getParent());
+    wFolderPath = new TextVar(variables, folderPathEditor, SWT.SINGLE | SWT.BORDER | SWT.LEFT);
     PropsUi.setLook(wFolderPath);
+    wFolderPath.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, true));
     wFolderPath.addModifyListener(e -> action.setChanged());
-    FormData fdFolderPath = new FormData();
-    fdFolderPath.left = new FormAttachment(middle, 0);
-    fdFolderPath.top = new FormAttachment(wFilePath, margin);
-    fdFolderPath.right = new FormAttachment(wbFolderPath, -margin);
-    wFolderPath.setLayoutData(fdFolderPath);
+    wbFolderPath = addBrowseButton(folderPathEditor, e -> browseDirectory(wFolderPath));
 
     Label wlRecursive = new Label(inputComposite, SWT.RIGHT);
     wlRecursive.setText(BaseMessages.getString(PKG, "ActionIlivalidatorDialog.Input.Recursive"));
     PropsUi.setLook(wlRecursive);
     FormData fdlRecursive = new FormData();
     fdlRecursive.left = new FormAttachment(0, 0);
-    fdlRecursive.top = new FormAttachment(wFolderPath, margin);
+    fdlRecursive.top = new FormAttachment(folderPathEditor.getParent(), margin);
     fdlRecursive.right = new FormAttachment(middle, -margin);
     wlRecursive.setLayoutData(fdlRecursive);
 
@@ -257,7 +226,7 @@ public class ActionIlivalidatorDialog extends ActionDialog {
     wRecursive.addListener(SWT.Selection, e -> action.setChanged());
     FormData fdRecursive = new FormData();
     fdRecursive.left = new FormAttachment(middle, 0);
-    fdRecursive.top = new FormAttachment(wFolderPath, margin);
+    fdRecursive.top = new FormAttachment(folderPathEditor.getParent(), margin);
     fdRecursive.right = new FormAttachment(100, 0);
     wRecursive.setLayoutData(fdRecursive);
 
@@ -420,35 +389,17 @@ public class ActionIlivalidatorDialog extends ActionDialog {
     fdWriteInvalidResultFiles.right = new FormAttachment(100, 0);
     wWriteInvalidResultFiles.setLayoutData(fdWriteInvalidResultFiles);
 
-    Label wlLogDirectory = new Label(outputComposite, SWT.RIGHT);
-    wlLogDirectory.setText(
-        BaseMessages.getString(PKG, "ActionIlivalidatorDialog.Output.LogDirectory"));
-    wlLogDirectory.setToolTipText(
-        BaseMessages.getString(PKG, "ActionIlivalidatorDialog.Output.LogDirectory.Tooltip"));
-    PropsUi.setLook(wlLogDirectory);
-    FormData fdlLogDirectory = new FormData();
-    fdlLogDirectory.left = new FormAttachment(0, 0);
-    fdlLogDirectory.top = new FormAttachment(wWriteInvalidResultFiles, margin);
-    fdlLogDirectory.right = new FormAttachment(middle, -margin);
-    wlLogDirectory.setLayoutData(fdlLogDirectory);
-
-    wbLogDirectory = new Button(outputComposite, SWT.PUSH);
-    wbLogDirectory.setText("Browse...");
-    PropsUi.setLook(wbLogDirectory);
-    FormData fdbLogDirectory = new FormData();
-    fdbLogDirectory.right = new FormAttachment(100, 0);
-    fdbLogDirectory.top = new FormAttachment(wWriteInvalidResultFiles, 0);
-    wbLogDirectory.setLayoutData(fdbLogDirectory);
-    wbLogDirectory.addListener(SWT.Selection, e -> browseDirectory(wLogDirectory));
-
-    wLogDirectory = new TextVar(variables, outputComposite, SWT.SINGLE | SWT.BORDER | SWT.LEFT);
+    Composite logDirectoryEditor =
+        createRowEditor(
+            outputComposite,
+            BaseMessages.getString(PKG, "ActionIlivalidatorDialog.Output.LogDirectory"),
+            BaseMessages.getString(PKG, "ActionIlivalidatorDialog.Output.LogDirectory.Tooltip"),
+            wWriteInvalidResultFiles);
+    wLogDirectory = new TextVar(variables, logDirectoryEditor, SWT.SINGLE | SWT.BORDER | SWT.LEFT);
     PropsUi.setLook(wLogDirectory);
+    wLogDirectory.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, true));
     wLogDirectory.addModifyListener(e -> action.setChanged());
-    FormData fdLogDirectory = new FormData();
-    fdLogDirectory.left = new FormAttachment(middle, 0);
-    fdLogDirectory.top = new FormAttachment(wWriteInvalidResultFiles, margin);
-    fdLogDirectory.right = new FormAttachment(wbLogDirectory, -margin);
-    wLogDirectory.setLayoutData(fdLogDirectory);
+    wbLogDirectory = addBrowseButton(logDirectoryEditor, e -> browseDirectory(wLogDirectory));
 
     Label wlLogFileTimestamp = new Label(outputComposite, SWT.RIGHT);
     wlLogFileTimestamp.setText(
@@ -456,7 +407,7 @@ public class ActionIlivalidatorDialog extends ActionDialog {
     PropsUi.setLook(wlLogFileTimestamp);
     FormData fdlLogFileTimestamp = new FormData();
     fdlLogFileTimestamp.left = new FormAttachment(0, 0);
-    fdlLogFileTimestamp.top = new FormAttachment(wLogDirectory, margin);
+    fdlLogFileTimestamp.top = new FormAttachment(logDirectoryEditor.getParent(), margin);
     fdlLogFileTimestamp.right = new FormAttachment(middle, -margin);
     wlLogFileTimestamp.setLayoutData(fdlLogFileTimestamp);
 
@@ -465,11 +416,58 @@ public class ActionIlivalidatorDialog extends ActionDialog {
     wLogFileTimestamp.addListener(SWT.Selection, e -> action.setChanged());
     FormData fdLogFileTimestamp = new FormData();
     fdLogFileTimestamp.left = new FormAttachment(middle, 0);
-    fdLogFileTimestamp.top = new FormAttachment(wLogDirectory, margin);
+    fdLogFileTimestamp.top = new FormAttachment(logDirectoryEditor.getParent(), margin);
     fdLogFileTimestamp.right = new FormAttachment(100, 0);
     wLogFileTimestamp.setLayoutData(fdLogFileTimestamp);
 
     outputTab.setControl(outputComposite);
+  }
+
+  private Composite createRowEditor(Composite parent, String labelText, String tooltip, Control under) {
+    int margin = PropsUi.getMargin();
+    Composite row = new Composite(parent, SWT.NONE);
+    PropsUi.setLook(row);
+    row.setLayout(new FormLayout());
+    FormData rowData = new FormData();
+    rowData.left = new FormAttachment(0);
+    rowData.right = new FormAttachment(100);
+    rowData.top = under == null ? new FormAttachment(0) : new FormAttachment(under, margin);
+    row.setLayoutData(rowData);
+
+    Label label = new Label(row, SWT.RIGHT);
+    label.setText(labelText);
+    label.setToolTipText(tooltip);
+    PropsUi.setLook(label);
+    Composite editor = new Composite(row, SWT.NONE);
+    PropsUi.setLook(editor);
+    GridLayout grid = new GridLayout(2, false);
+    grid.marginWidth = 0;
+    grid.marginHeight = 0;
+    grid.horizontalSpacing = margin;
+    editor.setLayout(grid);
+
+    int middle = props.getMiddlePct();
+    FormData editorData = new FormData();
+    editorData.left = new FormAttachment(middle);
+    editorData.right = new FormAttachment(100);
+    editorData.top = new FormAttachment(0);
+    editorData.bottom = new FormAttachment(100);
+    editor.setLayoutData(editorData);
+    FormData labelData = new FormData();
+    labelData.left = new FormAttachment(0);
+    labelData.right = new FormAttachment(middle, -margin);
+    labelData.top = new FormAttachment(editor, 0, SWT.CENTER);
+    label.setLayoutData(labelData);
+    return editor;
+  }
+
+  private static Button addBrowseButton(Composite editor, org.eclipse.swt.widgets.Listener listener) {
+    Button button = new Button(editor, SWT.PUSH);
+    button.setText("Browse...");
+    PropsUi.setLook(button);
+    button.setLayoutData(new GridData(SWT.BEGINNING, SWT.CENTER, false, false));
+    button.addListener(SWT.Selection, listener);
+    return button;
   }
 
   private void browseFile(TextVar textVar) {

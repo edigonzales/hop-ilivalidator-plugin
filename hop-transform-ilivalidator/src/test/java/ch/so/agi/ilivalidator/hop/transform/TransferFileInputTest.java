@@ -330,6 +330,9 @@ class TransferFileInputTest {
         all((Composite) tabs.getSelection().getControl(), ValueOrFieldControl.class);
     ValueOrFieldControl config = editors.get(0);
     ValueOrFieldControl metaConfig = editors.get(1);
+    dialog.layout(true, true);
+    assertCentered(config);
+    assertCentered(metaConfig);
     assertEquals(new ValueOrField(SourceMode.CONFIGURED, "${ROOT}/validation.ini", "previous_config"),
         config.getValue());
     assertEquals(new ValueOrField(SourceMode.FIELD, "ilidata:ch.so.agi.meta", "previous_meta"),
@@ -347,6 +350,18 @@ class TransferFileInputTest {
     metaMode.select(0);
     metaMode.notifyListeners(SWT.Selection, new Event());
     assertEquals("ilidata:ch.so.agi.meta", all(metaConfig, TextVar.class).getFirst().getText());
+    assertCentered(config);
+    assertCentered(metaConfig);
+  }
+
+  private static void assertCentered(ValueOrFieldControl field) {
+    Composite row = field.getParent().getParent();
+    Label label = all(row, Label.class).getFirst();
+    var bounds = row.getDisplay().map(field.getParent(), row, field.getBounds());
+    var labelBounds = label.getBounds();
+    assertTrue(bounds.height > 0);
+    assertTrue(Math.abs(2 * bounds.y + bounds.height - 2 * labelBounds.y - labelBounds.height) <= 2);
+    assertTrue(labelBounds.y >= 0 && labelBounds.y + labelBounds.height <= row.getSize().y);
   }
 
   @Test
@@ -369,6 +384,19 @@ class TransferFileInputTest {
           assertTrue(
               all(dialogShell, Label.class).stream()
                   .anyMatch(l -> l.getText().contains("Unavailable test source")));
+          CTabFolder tabs = all(dialogShell, CTabFolder.class).getFirst();
+          tabs.setSelection(1);
+          Composite validation = (Composite) tabs.getSelection().getControl();
+          ValueOrFieldControl config = all(validation, ValueOrFieldControl.class).getFirst();
+          dialogShell.layout(true, true);
+          var before = config.getBounds();
+          config.refreshFields();
+          assertEquals(before, config.getBounds());
+          assertCentered(config);
+          Label status = all(validation, Label.class).stream()
+              .filter(label -> label.getVisible() && label.getText().contains("Unavailable test source"))
+              .findFirst().orElseThrow();
+          assertTrue(status.toDisplay(0, 0).y >= config.toDisplay(0, before.height).y);
           dialogShell.close();
         });
   }
